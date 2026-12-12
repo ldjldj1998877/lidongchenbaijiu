@@ -1,0 +1,9 @@
+{
+  "name": "바이주 가격 판별기",
+  "short_name": "바이주가격",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#faf6ef",
+  "theme_color": "#8b1a1a",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
