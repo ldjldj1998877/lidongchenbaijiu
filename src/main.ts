@@ -2,11 +2,11 @@
 import "./style.css";
 import { initCheck } from "./check";
 import { initDictionary } from "./dictionary";
-import { initDrinks } from "./drinks";
+import { initRecords } from "./records";
 import { $, KEY_STORAGE, toast } from "./util";
 
 // ---------- 탭 ----------
-const TABS = ["check", "drinks", "dict"] as const;
+const TABS = ["check", "purchases", "drinks", "dict"] as const;
 type Tab = (typeof TABS)[number];
 
 function showTab(tab: Tab) {
@@ -37,7 +37,7 @@ $("save-key").addEventListener("click", () => {
 // ---------- 시작 ----------
 initCheck();
 initDictionary();
-void initDrinks();
+void initRecords();
 
 const saved = localStorage.getItem("baijiu.tab") as Tab | null;
 showTab(saved && TABS.includes(saved) ? saved : "check");
