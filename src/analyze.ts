@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { referenceTableText } from "./prices";
+import { referenceTableText } from "./baijiu-db";
 
 // AI가 돌려줄 분석 결과의 모양
 export const AnalysisSchema = z.object({
@@ -11,6 +11,7 @@ export const AnalysisSchema = z.object({
   brand: z.string(),
   abv: z.string().describe("도수, 예: 53%"),
   volume_ml: z.number().nullable().describe("용량(ml), 모르면 null"),
+  aroma_type_zh: z.string().describe("향형, 예: 酱香型 / 浓香型 / 清香型 (모르면 빈 문자열)"),
   price_on_photo: z.number().nullable().describe("사진의 가격표에 적힌 가격, 없으면 null"),
   price_used: z.number().nullable().describe("판정에 사용한 가격 (사용자 입력 > 사진 가격)"),
   currency: z.string().describe("가격 통화: CNY, KRW 등"),
@@ -32,7 +33,7 @@ export type Analysis = z.infer<typeof AnalysisSchema>;
 
 const SYSTEM_PROMPT = `당신은 중국 바이주(白酒) 가격 감정 전문가입니다.
 사용자가 바이주 병, 상자, 또는 가격표 사진을 보냅니다. 할 일:
-1. 사진에서 브랜드, 제품명(시리즈), 도수, 용량을 읽어 제품을 특정합니다.
+1. 사진에서 브랜드, 제품명(시리즈), 도수, 용량, 향형(香型)을 읽어 제품을 특정합니다.
 2. 사진에 가격표가 있으면 가격과 통화를 읽습니다. 사용자가 가격을 따로 입력했다면 그 가격을 우선합니다.
 3. 웹 검색으로 이 제품의 현재 시중 가격(징둥/티몰 정가, 酒价内参 등 시세)을 확인합니다. 검색은 꼭 필요한 만큼만 하세요.
 4. 같은 용량·도수 기준으로 비교해서 판정합니다:

@@ -7,66 +7,159 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon.svg" />
-    <title>바이주 가격 판별기</title>
+    <title>바이주 노트</title>
   </head>
   <body>
     <header>
-      <h1>🍶 바이주 가격 판별기</h1>
+      <h1 id="page-title">🍶 바이주 노트</h1>
       <button id="settings-btn" class="icon-btn" aria-label="설정">⚙️</button>
     </header>
 
     <main>
       <section id="settings" class="card hidden">
         <h2>설정</h2>
-        <label for="api-key">Claude API 키</label>
+        <label for="api-key">Claude API 키 (가격 판별에 필요)</label>
         <input id="api-key" type="password" placeholder="sk-ant-..." autocomplete="off" />
         <p class="hint">
           키는 <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Claude Console</a>에서
-          만들 수 있어요. 키는 이 휴대폰에만 저장되고 다른 곳으로 보내지지 않아요 (AI 분석 요청에만 사용).
+          만들 수 있어요. 키는 이 휴대폰에만 저장되고, AI 분석 요청에만 쓰여요.
         </p>
         <button id="save-key" class="primary">저장</button>
       </section>
 
-      <section class="card">
-        <div id="preview-wrap" class="preview empty">
-          <img id="preview" alt="" />
-          <span id="preview-placeholder">술병이나 가격표 사진을 찍어 주세요</span>
+      <!-- ===== 탭 1: 가격 판별 ===== -->
+      <div id="tab-check" class="tab">
+        <section class="card">
+          <div id="preview-wrap" class="preview empty">
+            <img id="preview" alt="" />
+            <span id="preview-placeholder">술병 라벨이나 가격표 사진을 찍어 주세요</span>
+          </div>
+          <div class="row">
+            <label class="primary big file-btn">
+              📷 사진 찍기
+              <input id="camera-input" type="file" accept="image/*" capture="environment" hidden />
+            </label>
+            <label class="secondary big file-btn">
+              🖼️ 앨범
+              <input id="gallery-input" type="file" accept="image/*" hidden />
+            </label>
+          </div>
+
+          <details>
+            <summary>가격을 직접 입력 (가격표가 사진에 없을 때)</summary>
+            <div class="row">
+              <input id="price" type="number" inputmode="decimal" placeholder="가격" />
+              <select id="currency">
+                <option value="CNY">위안 (CNY)</option>
+                <option value="KRW">원 (KRW)</option>
+                <option value="USD">달러 (USD)</option>
+              </select>
+            </div>
+            <input id="note" type="text" placeholder="메모 (예: 면세점, 상하이 마트)" />
+          </details>
+
+          <button id="analyze-btn" class="primary big full" disabled>🔍 가격 분석하기</button>
+        </section>
+
+        <section id="status" class="card hidden"></section>
+        <section id="result" class="card hidden"></section>
+
+        <section class="card">
+          <h2>최근 판별 기록</h2>
+          <ul id="history" class="history"></ul>
+        </section>
+      </div>
+
+      <!-- ===== 탭 2: 마신 술 ===== -->
+      <div id="tab-drinks" class="tab hidden">
+        <section class="card stats" id="drink-stats"></section>
+        <div class="row">
+          <button id="add-drink-btn" class="primary big">＋ 마신 술 추가</button>
+        </div>
+        <input id="drink-search" type="search" placeholder="🔎 이름, 향형, 장소로 찾기" />
+        <ul id="drink-list" class="drink-list"></ul>
+        <section class="card">
+          <h2>백업</h2>
+          <p class="hint">기록은 이 휴대폰 브라우저에만 저장돼요. 휴대폰을 바꾸거나 브라우저 데이터를 지우기 전에 백업 파일을 저장해 두세요.</p>
+          <div class="row">
+            <button id="export-btn" class="secondary">⬇️ 백업 내보내기</button>
+            <label class="secondary file-btn">
+              ⬆️ 백업 가져오기
+              <input id="import-input" type="file" accept="application/json,.json" hidden />
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===== 탭 3: 바이주 사전 ===== -->
+      <div id="tab-dict" class="tab hidden">
+        <input id="dict-search" type="search" placeholder="🔎 이름, 브랜드, 산지로 찾기 (한글·중국어)" />
+        <div id="aroma-chips" class="chips"></div>
+        <section id="aroma-info" class="card hidden"></section>
+        <ul id="dict-list" class="dict-list"></ul>
+        <details class="card">
+          <summary><b>향형(香型)이 뭔가요?</b></summary>
+          <p class="hint">바이주는 향의 스타일에 따라 '향형'으로 나눠요. 라벨에 보통 "酱香型", "浓香型"처럼 적혀 있어요.</p>
+          <ul id="aroma-guide" class="aroma-guide"></ul>
+        </details>
+      </div>
+    </main>
+
+    <nav class="tabbar">
+      <button data-tab="check" class="active">🔍<span>가격 판별</span></button>
+      <button data-tab="drinks">📒<span>마신 술</span></button>
+      <button data-tab="dict">📚<span>바이주 사전</span></button>
+    </nav>
+
+    <!-- 마신 술 입력/수정 창 -->
+    <dialog id="drink-dialog">
+      <form id="drink-form" method="dialog">
+        <h2 id="drink-form-title">마신 술 기록</h2>
+        <div class="photo-pick">
+          <img id="drink-photo" alt="" class="hidden" />
+          <label class="secondary file-btn">
+            📷 사진
+            <input id="drink-photo-input" type="file" accept="image/*" hidden />
+          </label>
+          <button type="button" id="drink-photo-clear" class="link-btn hidden">사진 빼기</button>
+        </div>
+        <label>이름 (한국어)<input name="nameKo" placeholder="예: 마오타이 페이톈" /></label>
+        <label>이름 (중국어)<input name="nameZh" placeholder="예: 贵州茅台 飞天" /></label>
+        <div class="row">
+          <label>브랜드<input name="brand" /></label>
+          <label>향형<input name="aroma" list="aroma-options" placeholder="예: 酱香型" /></label>
+        </div>
+        <datalist id="aroma-options"></datalist>
+        <div class="row">
+          <label>도수<input name="abv" placeholder="53%" /></label>
+          <label>용량<input name="volume" placeholder="500ml" /></label>
         </div>
         <div class="row">
-          <label class="primary big file-btn">
-            📷 사진 찍기
-            <input id="camera-input" type="file" accept="image/*" capture="environment" hidden />
-          </label>
-          <label class="secondary big file-btn">
-            🖼️ 앨범
-            <input id="gallery-input" type="file" accept="image/*" hidden />
+          <label>가격<input name="price" type="number" inputmode="decimal" /></label>
+          <label>통화
+            <select name="currency">
+              <option value="CNY">위안</option>
+              <option value="KRW">원</option>
+              <option value="USD">달러</option>
+            </select>
           </label>
         </div>
-
-        <details>
-          <summary>가격을 직접 입력 (가격표가 사진에 없을 때)</summary>
-          <div class="row">
-            <input id="price" type="number" inputmode="decimal" placeholder="가격" />
-            <select id="currency">
-              <option value="CNY">위안 (CNY)</option>
-              <option value="KRW">원 (KRW)</option>
-              <option value="USD">달러 (USD)</option>
-            </select>
-          </div>
-          <input id="note" type="text" placeholder="메모 (예: 면세점, 상하이 마트)" />
-        </details>
-
-        <button id="analyze-btn" class="primary big full" disabled>🔍 가격 분석하기</button>
-      </section>
-
-      <section id="status" class="card hidden"></section>
-      <section id="result" class="card hidden"></section>
-
-      <section class="card">
-        <h2>최근 기록</h2>
-        <ul id="history" class="history"></ul>
-      </section>
-    </main>
+        <div class="row">
+          <label>날짜<input name="date" type="date" /></label>
+          <label>장소<input name="place" placeholder="예: 상하이 식당" /></label>
+        </div>
+        <label>별점</label>
+        <div id="rating" class="rating">
+          <button type="button" data-v="1">☆</button><button type="button" data-v="2">☆</button><button type="button" data-v="3">☆</button><button type="button" data-v="4">☆</button><button type="button" data-v="5">☆</button>
+        </div>
+        <label>맛 메모<textarea name="note" rows="3" placeholder="예: 향이 진하고 끝맛이 길다"></textarea></label>
+        <div class="row dialog-actions">
+          <button type="button" id="drink-delete" class="danger hidden">삭제</button>
+          <button type="button" id="drink-cancel" class="secondary">취소</button>
+          <button type="submit" class="primary">저장</button>
+        </div>
+      </form>
+    </dialog>
 
     <footer>AI 추정치이며 실제 가격과 다를 수 있어요. 구매 전 한 번 더 확인하세요.</footer>
     <script type="module" src="/src/main.ts"></script>
