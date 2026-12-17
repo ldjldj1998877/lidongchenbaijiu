@@ -1,10 +1,11 @@
 // 탭 2: 마신 술 리스트
 import { AROMA_TYPES } from "./baijiu-db";
-import { makeThumbnail } from "./image";
+import { describeError, identifyLabel, type LabelInfo } from "./analyze";
+import { makeThumbnail, resizeImage } from "./image";
 import {
   deleteDrink, exportBackup, importBackup, listDrinks, newDrink, saveDrink, type DrinkEntry,
 } from "./store";
-import { $, esc, money, stars, toast } from "./util";
+import { $, KEY_STORAGE, esc, money, stars, toast } from "./util";
 
 const dialog = $<HTMLDialogElement>("drink-dialog");
 const form = $<HTMLFormElement>("drink-form");
@@ -14,6 +15,7 @@ const deleteBtn = $("drink-delete");
 const ratingBox = $("rating");
 const listEl = $("drink-list");
 const searchEl = $<HTMLInputElement>("drink-search");
+const aiStatus = $("drink-ai-status");
 
 let editing: DrinkEntry | null = null;
 let drinks: DrinkEntry[] = [];
@@ -44,10 +46,12 @@ export function openDrinkForm(partial: Partial<DrinkEntry> = {}, existing?: Drin
   editing = existing ? { ...existing } : newDrink(partial);
   $("drink-form-title").textContent = existing ? "기록 수정" : "마신 술 기록";
   for (const f of TEXT_FIELDS) field(f).value = String(editing[f] ?? "");
+  form.querySelectorAll(".ai-filled").forEach((el) => el.classList.remove("ai-filled"));
   field("price").value = editing.price === null ? "" : String(editing.price);
   setRating(editing.rating);
   setPhoto(editing.photo);
   deleteBtn.classList.toggle("hidden", !existing);
+  setAiStatus("");
   dialog.showModal();
 }
 
@@ -56,9 +60,71 @@ ratingBox.addEventListener("click", (e) => {
   if (v) setRating(editing!.rating === v ? 0 : v); // 같은 별을 다시 누르면 취소
 });
 
+function setAiStatus(text: string, kind: "loading" | "ok" | "error" = "loading") {
+  aiStatus.textContent = text;
+  aiStatus.className = `ai-status status-${kind}`;
+  aiStatus.classList.toggle("hidden", !text);
+}
+
+/** AI가 읽은 정보로 "비어 있는 칸만" 채워요. (사용자가 이미 적은 건 덮어쓰지 않음) */
+function fillEmptyFields(info: LabelInfo): number {
+  const values: Record<string, string> = {
+    nameKo: info.product_name_ko,
+    nameZh: info.product_name_zh,
+    brand: info.brand,
+    aroma: info.aroma_type_zh,
+    abv: info.abv,
+    volume: info.volume_ml ? `${info.volume_ml}ml` : "",
+    price: info.price_on_photo !== null ? String(info.price_on_photo) : "",
+  };
+  let filled = 0;
+  for (const [name, value] of Object.entries(values)) {
+    const el = field(name);
+    if (value && !el.value.trim()) {
+      el.value = value;
+      el.classList.add("ai-filled");
+      filled++;
+    }
+  }
+  if (info.price_on_photo !== null && values.price && field("price").value === values.price) {
+    field("currency").value = ["CNY", "KRW", "USD"].includes(info.currency) ? info.currency : "CNY";
+  }
+  return filled;
+}
+
 $<HTMLInputElement>("drink-photo-input").addEventListener("change", async (e) => {
-  const file = (e.target as HTMLInputElement).files?.[0];
-  if (file) setPhoto(await makeThumbnail(file));
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = ""; // 같은 사진을 다시 골라도 동작하도록
+  if (!file || !editing) return;
+  const entryId = editing.id;
+  setPhoto(await makeThumbnail(file));
+
+  const apiKey = localStorage.getItem(KEY_STORAGE);
+  if (!apiKey) {
+    setAiStatus("⚙️ 설정에 Claude API 키를 넣으면 사진으로 술 정보가 자동 입력돼요.", "error");
+    return;
+  }
+
+  setAiStatus("🔍 사진에서 술 정보를 읽는 중이에요… (10초 정도)");
+  try {
+    const image = await resizeImage(file);
+    const info = await identifyLabel({ apiKey, imageBase64: image.base64, mediaType: "image/jpeg" });
+    if (editing?.id !== entryId || !dialog.open) return; // 그 사이 창을 닫았으면 무시
+    if (!info.identified) {
+      setAiStatus("바이주를 알아보지 못했어요. 라벨이 잘 보이게 다시 찍거나 직접 입력해 주세요.", "error");
+      return;
+    }
+    const n = fillEmptyFields(info);
+    setAiStatus(
+      n > 0
+        ? `✨ ${n}개 칸을 자동으로 채웠어요. 맞는지 확인해 주세요.`
+        : "읽은 정보가 이미 적힌 내용과 같아서 바꾸지 않았어요.",
+      "ok",
+    );
+  } catch (err) {
+    if (editing?.id === entryId) setAiStatus(describeError(err), "error");
+  }
 });
 photoClear.addEventListener("click", () => setPhoto(""));
 $("drink-cancel").addEventListener("click", () => dialog.close());

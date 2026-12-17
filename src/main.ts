@@ -1,9 +1,9 @@
 // 앱 시작점: 탭 전환과 설정(API 키)을 담당해요.
 import "./style.css";
-import { KEY_STORAGE, initCheck } from "./check";
+import { initCheck } from "./check";
 import { initDictionary } from "./dictionary";
 import { initDrinks } from "./drinks";
-import { $, toast } from "./util";
+import { $, KEY_STORAGE, toast } from "./util";
 
 // ---------- 탭 ----------
 const TABS = ["check", "drinks", "dict"] as const;

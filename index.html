@@ -117,12 +117,13 @@
         <h2 id="drink-form-title">마신 술 기록</h2>
         <div class="photo-pick">
           <img id="drink-photo" alt="" class="hidden" />
-          <label class="secondary file-btn">
-            📷 사진
+          <label class="primary file-btn">
+            📷 사진으로 자동 입력
             <input id="drink-photo-input" type="file" accept="image/*" hidden />
           </label>
-          <button type="button" id="drink-photo-clear" class="link-btn hidden">사진 빼기</button>
+          <button type="button" id="drink-photo-clear" class="link-btn hidden">✕ 빼기</button>
         </div>
+        <p id="drink-ai-status" class="ai-status hidden"></p>
         <label>이름 (한국어)<input name="nameKo" placeholder="예: 마오타이 페이톈" /></label>
         <label>이름 (중국어)<input name="nameZh" placeholder="예: 贵州茅台 飞天" /></label>
         <div class="row">

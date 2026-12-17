@@ -162,3 +162,11 @@ table.kv th { text-align: left; color: var(--muted); font-weight: 500; width: 32
 }
 .dict-list details { margin: 0; }
 .dict-list .card { padding: 12px 16px; }
+
+/* 사진 자동 입력 */
+.ai-status { font-size: .85rem; padding: 8px 10px; border-radius: 8px; margin: 4px 0; }
+input.ai-filled { background: #fff8e6; border-color: #e0b84d; }
+.photo-pick .file-btn, .photo-pick .link-btn { white-space: nowrap; }
+.photo-pick { flex-wrap: wrap; gap: 8px; }
+.photo-pick img { width: 54px; height: 72px; }
+.photo-pick .file-btn { padding: 10px 12px; font-size: .95rem; }

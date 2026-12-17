@@ -2,9 +2,8 @@
 import { analyzeBottle, describeError, type Analysis } from "./analyze";
 import { resizeImage, thumbnailFromDataUrl } from "./image";
 import { openDrinkForm } from "./drinks";
-import { $, esc, money } from "./util";
+import { $, KEY_STORAGE, esc, money } from "./util";
 
-export const KEY_STORAGE = "baijiu.apiKey";
 const HISTORY_STORAGE = "baijiu.history";
 
 const settings = $("settings");
