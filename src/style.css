@@ -84,3 +84,81 @@ ul.sources a { color: var(--red); word-break: break-all; }
 .tag { display: inline-block; color: #fff; border-radius: 6px; padding: 2px 6px; font-size: .75rem; margin-right: 4px; }
 
 footer { text-align: center; color: var(--muted); font-size: .75rem; padding: 16px; }
+
+/* ---------- 탭 바 ---------- */
+main { padding-bottom: 90px; }
+footer { padding-bottom: 90px; }
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2;
+  display: flex; background: #fff; border-top: 1px solid #eadfce;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar button {
+  flex: 1; flex-direction: column; gap: 2px; background: none; border-radius: 0;
+  font-size: 1.3rem; padding: 8px 0; color: var(--muted); font-weight: 500;
+}
+.tabbar button span { font-size: .72rem; }
+.tabbar button.active { color: var(--red); font-weight: 700; }
+
+input[type="search"] { margin-bottom: 10px; }
+.empty-list { padding: 24px 8px; text-align: center; list-style: none; }
+
+/* ---------- 마신 술 ---------- */
+.stats { display: flex; flex-wrap: wrap; text-align: center; }
+.stats > div { flex: 1; display: flex; flex-direction: column; }
+.stats b { font-size: 1.25rem; color: var(--red); }
+.stats span { font-size: .75rem; color: var(--muted); }
+.stats .full-row { flex-basis: 100%; margin: 10px 0 0; }
+.drink-list, .dict-list { list-style: none; padding: 0; margin: 0; }
+.drink { display: flex; gap: 12px; cursor: pointer; padding: 12px; }
+.drink img, .drink .noimg {
+  width: 72px; height: 96px; object-fit: cover; border-radius: 8px; flex-shrink: 0;
+  background: #f1e9dc; display: flex; align-items: center; justify-content: center; font-size: 2rem;
+}
+.drink .info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.drink .note { font-size: .85rem; margin-top: 2px; }
+.stars { color: #d39a00; letter-spacing: 1px; }
+
+/* ---------- 입력 창 ---------- */
+dialog {
+  border: none; border-radius: 16px; padding: 16px; width: min(94vw, 520px);
+  max-height: 90vh; overflow-y: auto;
+}
+dialog::backdrop { background: rgba(0,0,0,.4); }
+dialog label { display: block; font-size: .85rem; color: var(--muted); margin-top: 4px; }
+dialog .row { margin: 0; }
+textarea {
+  width: 100%; padding: 12px; font-size: 1rem; font-family: inherit;
+  border: 1px solid #ddd2c4; border-radius: 10px; margin: 6px 0;
+}
+.photo-pick { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.photo-pick img { width: 72px; height: 96px; object-fit: cover; border-radius: 8px; }
+.link-btn { background: none; color: var(--muted); text-decoration: underline; padding: 4px; font-weight: 400; }
+.rating button { background: none; font-size: 2rem; color: #d39a00; padding: 0 4px; }
+.dialog-actions { margin-top: 12px !important; }
+.danger { background: #fdecea; color: var(--expensive); }
+
+/* ---------- 사전 ---------- */
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 4px; }
+.chips button {
+  flex-shrink: 0; padding: 6px 12px; border-radius: 999px; font-size: .85rem; font-weight: 500;
+  background: #efe5d6; color: var(--text);
+}
+.chips button.on { background: var(--red); color: #fff; }
+.dict-list summary { color: var(--text); font-size: 1rem; line-height: 1.5; }
+.dict-list p { line-height: 1.5; }
+table.kv { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: .9rem; }
+table.kv th { text-align: left; color: var(--muted); font-weight: 500; width: 32%; padding: 4px 0; vertical-align: top; }
+.tag[class*="aroma-"] { background: var(--fair); }
+.aroma-jiang { background: #7a3e12 !important; }
+.aroma-nong { background: #b3261e !important; }
+.aroma-qing { background: #2f7d8c !important; }
+.aroma-guide li { margin-bottom: 8px; font-size: .9rem; }
+
+/* ---------- 알림 ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 10;
+  background: rgba(43,33,24,.92); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: .9rem;
+}
+.dict-list details { margin: 0; }
+.dict-list .card { padding: 12px 16px; }
