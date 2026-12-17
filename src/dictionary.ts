@@ -1,6 +1,6 @@
 // 탭 3: 바이주 사전
 import { AROMA_TYPES, BAIJIU_DB, aromaById, type AromaId, type BaijiuInfo } from "./baijiu-db";
-import { openDrinkForm } from "./drinks";
+import { openRecordForm } from "./records";
 import { $, esc } from "./util";
 
 const searchEl = $<HTMLInputElement>("dict-search");
@@ -54,7 +54,10 @@ function render() {
             ${priceText(b) ? `<tr><th>가격</th><td>${esc(priceText(b))}</td></tr>` : ""}
           </table>
           <p>${esc(b.desc)}</p>
-          <button class="secondary full" data-add="${esc(b.id)}">🍶 마신 술에 추가</button>
+          <div class="row">
+            <button class="secondary" data-add="${esc(b.id)}" data-kind="purchase">🛒 구매한 술에 추가</button>
+            <button class="secondary" data-add="${esc(b.id)}" data-kind="drink">🍶 마신 술에 추가</button>
+          </div>
         </details>
       </li>`;
         })
@@ -70,10 +73,10 @@ chipsEl.addEventListener("click", (e) => {
 });
 
 listEl.addEventListener("click", (e) => {
-  const id = (e.target as HTMLElement).closest<HTMLElement>("[data-add]")?.dataset.add;
-  const b = BAIJIU_DB.find((x) => x.id === id);
-  if (!b) return;
-  openDrinkForm({
+  const btn = (e.target as HTMLElement).closest<HTMLElement>("[data-add]");
+  const b = BAIJIU_DB.find((x) => x.id === btn?.dataset.add);
+  if (!b || !btn) return;
+  openRecordForm(btn.dataset.kind === "purchase" ? "purchase" : "drink", {
     nameKo: b.ko,
     nameZh: b.zh,
     brand: b.brand,

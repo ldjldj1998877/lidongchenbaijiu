@@ -25,6 +25,17 @@
           만들 수 있어요. 키는 이 휴대폰에만 저장되고, AI 분석 요청에만 쓰여요.
         </p>
         <button id="save-key" class="primary">저장</button>
+        <div class="backup">
+          <h2>백업</h2>
+          <p class="hint">마신 술·구매한 술 기록은 이 휴대폰 브라우저에만 저장돼요. 휴대폰을 바꾸거나 브라우저 데이터를 지우기 전에 백업 파일을 저장해 두세요.</p>
+          <div class="row">
+            <button id="export-btn" class="secondary">⬇️ 백업 내보내기</button>
+            <label class="secondary file-btn">
+              ⬆️ 백업 가져오기
+              <input id="import-input" type="file" accept="application/json,.json" hidden />
+            </label>
+          </div>
+        </div>
       </section>
 
       <!-- ===== 탭 1: 가격 판별 ===== -->
@@ -70,7 +81,17 @@
         </section>
       </div>
 
-      <!-- ===== 탭 2: 마신 술 ===== -->
+      <!-- ===== 탭 2: 구매한 술 ===== -->
+      <div id="tab-purchases" class="tab hidden">
+        <section class="card stats" id="purchase-stats"></section>
+        <div class="row">
+          <button id="add-purchase-btn" class="primary big">＋ 구매한 술 추가</button>
+        </div>
+        <input id="purchase-search" type="search" placeholder="🔎 이름, 구매처, 상태로 찾기" />
+        <ul id="purchase-list" class="drink-list"></ul>
+      </div>
+
+      <!-- ===== 탭 3: 마신 술 ===== -->
       <div id="tab-drinks" class="tab hidden">
         <section class="card stats" id="drink-stats"></section>
         <div class="row">
@@ -78,20 +99,9 @@
         </div>
         <input id="drink-search" type="search" placeholder="🔎 이름, 향형, 장소로 찾기" />
         <ul id="drink-list" class="drink-list"></ul>
-        <section class="card">
-          <h2>백업</h2>
-          <p class="hint">기록은 이 휴대폰 브라우저에만 저장돼요. 휴대폰을 바꾸거나 브라우저 데이터를 지우기 전에 백업 파일을 저장해 두세요.</p>
-          <div class="row">
-            <button id="export-btn" class="secondary">⬇️ 백업 내보내기</button>
-            <label class="secondary file-btn">
-              ⬆️ 백업 가져오기
-              <input id="import-input" type="file" accept="application/json,.json" hidden />
-            </label>
-          </div>
-        </section>
       </div>
 
-      <!-- ===== 탭 3: 바이주 사전 ===== -->
+      <!-- ===== 탭 4: 바이주 사전 ===== -->
       <div id="tab-dict" class="tab hidden">
         <input id="dict-search" type="search" placeholder="🔎 이름, 브랜드, 산지로 찾기 (한글·중국어)" />
         <div id="aroma-chips" class="chips"></div>
@@ -107,6 +117,7 @@
 
     <nav class="tabbar">
       <button data-tab="check" class="active">🔍<span>가격 판별</span></button>
+      <button data-tab="purchases">🛒<span>구매한 술</span></button>
       <button data-tab="drinks">📒<span>마신 술</span></button>
       <button data-tab="dict">📚<span>바이주 사전</span></button>
     </nav>
@@ -136,7 +147,7 @@
           <label>용량<input name="volume" placeholder="500ml" /></label>
         </div>
         <div class="row">
-          <label>가격<input name="price" type="number" inputmode="decimal" /></label>
+          <label><span data-label-drink="가격" data-label-purchase="가격 (1병)">가격</span><input name="price" type="number" inputmode="decimal" /></label>
           <label>통화
             <select name="currency">
               <option value="CNY">위안</option>
@@ -145,15 +156,19 @@
             </select>
           </label>
         </div>
-        <div class="row">
-          <label>날짜<input name="date" type="date" /></label>
-          <label>장소<input name="place" placeholder="예: 상하이 식당" /></label>
+        <div class="row only-purchase">
+          <label>수량 (병)<input name="quantity" type="number" inputmode="numeric" min="1" value="1" /></label>
+          <label>상태<select name="status" id="status-select"></select></label>
         </div>
-        <label>별점</label>
-        <div id="rating" class="rating">
+        <div class="row">
+          <label><span data-label-drink="마신 날" data-label-purchase="구매일">날짜</span><input name="date" type="date" /></label>
+          <label><span data-label-drink="마신 곳" data-label-purchase="구매처">장소</span><input name="place" placeholder="예: 상하이 마트" /></label>
+        </div>
+        <label class="only-drink">별점</label>
+        <div id="rating" class="rating only-drink">
           <button type="button" data-v="1">☆</button><button type="button" data-v="2">☆</button><button type="button" data-v="3">☆</button><button type="button" data-v="4">☆</button><button type="button" data-v="5">☆</button>
         </div>
-        <label>맛 메모<textarea name="note" rows="3" placeholder="예: 향이 진하고 끝맛이 길다"></textarea></label>
+        <label><span data-label-drink="맛 메모" data-label-purchase="메모">메모</span><textarea name="note" rows="3" placeholder="예: 향이 진하고 끝맛이 길다"></textarea></label>
         <div class="row dialog-actions">
           <button type="button" id="drink-delete" class="danger hidden">삭제</button>
           <button type="button" id="drink-cancel" class="secondary">취소</button>

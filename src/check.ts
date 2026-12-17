@@ -1,7 +1,7 @@
 // 탭 1: 가격 판별
 import { analyzeBottle, describeError, type Analysis } from "./analyze";
 import { resizeImage, thumbnailFromDataUrl } from "./image";
-import { openDrinkForm } from "./drinks";
+import { openDrinkForm, openPurchaseForm } from "./records";
 import { $, KEY_STORAGE, esc, money } from "./util";
 
 const HISTORY_STORAGE = "baijiu.history";
@@ -110,21 +110,21 @@ function renderResult(r: Analysis) {
             .join("")}</ul>`
         : ""
     }
-    ${r.identified ? `<button id="save-drink-btn" class="secondary big full">🍶 마신 술에 저장</button>` : ""}`;
-  resultBox.querySelector("#save-drink-btn")?.addEventListener("click", async () => {
-    openDrinkForm({
-      nameKo: r.product_name_ko,
-      nameZh: r.product_name_zh,
-      brand: r.brand,
-      aroma: r.aroma_type_zh,
-      abv: r.abv,
-      volume: r.volume_ml ? `${r.volume_ml}ml` : "",
-      price: r.price_used,
-      currency: r.currency || "CNY",
-      place: $<HTMLInputElement>("note").value.trim(),
-      photo: currentImage ? await thumbnailFromDataUrl(currentImage.dataUrl) : "",
-    });
+    ${r.identified ? `<div class="row"><button id="save-purchase-btn" class="secondary">🛒 구매한 술에 저장</button><button id="save-drink-btn" class="secondary">🍶 마신 술에 저장</button></div>` : ""}`;
+  const fromResult = async () => ({
+    nameKo: r.product_name_ko,
+    nameZh: r.product_name_zh,
+    brand: r.brand,
+    aroma: r.aroma_type_zh,
+    abv: r.abv,
+    volume: r.volume_ml ? `${r.volume_ml}ml` : "",
+    price: r.price_used,
+    currency: r.currency || "CNY",
+    place: $<HTMLInputElement>("note").value.trim(),
+    photo: currentImage ? await thumbnailFromDataUrl(currentImage.dataUrl) : "",
   });
+  resultBox.querySelector("#save-drink-btn")?.addEventListener("click", async () => openDrinkForm(await fromResult()));
+  resultBox.querySelector("#save-purchase-btn")?.addEventListener("click", async () => openPurchaseForm(await fromResult()));
   resultBox.classList.remove("hidden");
   resultBox.scrollIntoView({ behavior: "smooth" });
 }

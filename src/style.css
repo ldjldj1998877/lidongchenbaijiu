@@ -170,3 +170,16 @@ input.ai-filled { background: #fff8e6; border-color: #e0b84d; }
 .photo-pick { flex-wrap: wrap; gap: 8px; }
 .photo-pick img { width: 54px; height: 72px; }
 .photo-pick .file-btn { padding: 10px 12px; font-size: .95rem; }
+
+/* 구매한 술 */
+.stats b.small { font-size: .95rem; line-height: 1.3; }
+.price-line { font-weight: 700; color: var(--red); }
+.status-tag { display: inline-block; font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: #efe5d6; }
+.status-stored { background: #e8f0fb; }
+.status-opened { background: #fff3d6; }
+.status-finished { background: #e8f5ec; }
+.status-gift { background: #fbe8f0; }
+.small-btn { padding: 6px 10px; font-size: .8rem; margin-top: 6px; align-self: flex-start; }
+.tabbar button span { font-size: .68rem; }
+.backup { margin-top: 20px; border-top: 1px solid #f0e8dc; padding-top: 12px; }
+#result .row button { flex: 1; font-size: .9rem; padding: 12px 8px; }
