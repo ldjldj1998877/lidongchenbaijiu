@@ -112,6 +112,55 @@ export async function analyzeBottle(input: AnalyzeInput): Promise<Analysis> {
   throw new Error("분석이 너무 오래 걸려요. 다시 시도해 주세요.");
 }
 
+// ---------- 마신 술 기록용: 라벨만 빠르게 읽기 (웹 검색 없음, 가격 판정 없음) ----------
+export const LabelSchema = z.object({
+  identified: z.boolean().describe("사진에서 바이주 제품을 알아봤는지"),
+  product_name_zh: z.string().describe("중국어 제품명 (모르면 빈 문자열)"),
+  product_name_ko: z.string().describe("한국어 제품명 (모르면 빈 문자열)"),
+  brand: z.string().describe("브랜드, 예: 贵州茅台"),
+  aroma_type_zh: z.string().describe("향형, 예: 酱香型 (라벨에 없으면 알려진 정보로, 모르면 빈 문자열)"),
+  abv: z.string().describe("도수, 예: 53% (모르면 빈 문자열)"),
+  volume_ml: z.number().nullable().describe("용량(ml), 모르면 null"),
+  price_on_photo: z.number().nullable().describe("사진에 가격표가 있으면 그 가격, 없으면 null"),
+  currency: z.string().describe("가격 통화: CNY, KRW, USD (가격이 없으면 CNY)"),
+});
+
+export type LabelInfo = z.infer<typeof LabelSchema>;
+
+const LABEL_PROMPT = `당신은 중국 바이주(白酒) 전문가입니다.
+사진 속 술병·상자·라벨을 보고 제품 정보를 읽어 주세요.
+라벨에 적힌 글자를 우선하고, 라벨에 없는 향형 등은 그 제품에 대해 널리 알려진 정보로 채웁니다.
+확실하지 않은 항목은 비워 두세요. 바이주가 아니거나 알아볼 수 없으면 identified=false.`;
+
+export async function identifyLabel(input: {
+  apiKey: string;
+  imageBase64: string;
+  mediaType: AnalyzeInput["mediaType"];
+}): Promise<LabelInfo> {
+  const client = new Anthropic({ apiKey: input.apiKey, dangerouslyAllowBrowser: true });
+  const response = await client.beta.messages.parse({
+    model: "claude-opus-5-5",
+    max_tokens: 16000,
+    system: LABEL_PROMPT,
+    output_config: { effort: "low", format: betaZodOutputFormat(LabelSchema) },
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "image", source: { type: "base64", media_type: input.mediaType, data: input.imageBase64 } },
+          { type: "text", text: "이 술의 정보를 읽어 주세요." },
+        ],
+      },
+    ],
+  });
+  if (response.stop_reason === "refusal" || !response.parsed_output) {
+    throw new Error("사진에서 술 정보를 읽지 못했어요. 직접 입력해 주세요.");
+  }
+  return response.parsed_output;
+}
+
 export function describeError(err: unknown): string {
   if (err instanceof Anthropic.AuthenticationError) {
     return "API 키가 올바르지 않아요. 설정에서 키를 다시 확인해 주세요.";

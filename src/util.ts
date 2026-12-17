@@ -1,3 +1,5 @@
+export const KEY_STORAGE = "baijiu.apiKey";
+
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
 export function esc(s: string): string {
